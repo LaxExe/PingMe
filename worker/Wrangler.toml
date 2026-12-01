@@ -21,3 +21,4 @@ new_sqlite_classes = ["ReminderScheduler"]
 # TWILIO_AUTH_TOKEN
 # TWILIO_PHONE_NUMBER
 # PINGME_SECRET
+# GEMINI_API_KEY

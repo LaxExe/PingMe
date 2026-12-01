@@ -6,33 +6,35 @@ export default defineConfig({
         react(),
         VitePWA({
             registerType: 'autoUpdate',
-            includeAssets: ['favicon.ico', 'favicon.png'],
+            includeAssets: ['favicon.svg', 'favicon.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'],
             manifest: {
                 name: 'PingMe',
                 short_name: 'PingMe',
                 description: 'Reminders that actually call you',
-                theme_color: '#ffffff',
-                background_color: '#ffffff',
+                theme_color: '#09090b',
+                background_color: '#09090b',
                 display: 'standalone',
-                orientation: 'portrait',
+                orientation: 'any',
                 scope: '/',
                 start_url: '/',
                 icons: [
                     {
-                        src: 'favicon.png',
+                        src: 'icon-192.png',
                         sizes: '192x192',
-                        type: 'image/png'
+                        type: 'image/png',
+                        purpose: 'any'
                     },
                     {
-                        src: 'favicon.png',
-                        sizes: '512x512',
-                        type: 'image/png'
-                    },
-                    {
-                        src: 'favicon.png',
+                        src: 'icon-512.png',
                         sizes: '512x512',
                         type: 'image/png',
-                        purpose: 'any maskable'
+                        purpose: 'any'
+                    },
+                    {
+                        src: 'icon-maskable-512.png',
+                        sizes: '512x512',
+                        type: 'image/png',
+                        purpose: 'maskable'
                     }
                 ]
             }

@@ -131,10 +131,9 @@ async function executePushSync(): Promise<void> {
 export async function triggerPushSync(): Promise<void> {
   if (pushSyncTimer) {
     clearTimeout(pushSyncTimer)
+    pushSyncTimer = null
   }
-  pushSyncTimer = setTimeout(() => {
-    executePushSync().catch(() => {})
-  }, 300)
+  await executePushSync()
 }
 
 export async function addReminder(reminder: Reminder): Promise<void> {

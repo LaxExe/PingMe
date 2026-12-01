@@ -169,6 +169,17 @@ a:hover {
   to { transform: scale(1); opacity: 1; }
 }
 
+@keyframes voicePulse {
+  0% { box-shadow: 0 0 0 0 rgba(128, 128, 128, 0.35); }
+  70% { box-shadow: 0 0 0 20px rgba(128, 128, 128, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(128, 128, 128, 0); }
+}
+
+.voice-pulse-ring {
+  border-radius: 50%;
+  animation: voicePulse 1.6s infinite;
+}
+
 /* Responsive Dashboard Layout classes */
 .app-container {
   display: flex;

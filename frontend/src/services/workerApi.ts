@@ -1,4 +1,4 @@
-import { Reminder, Settings, SyncResponse, SchedulePayload, Category } from '../types'
+import { Reminder, Settings, SyncResponse, SchedulePayload, Category, ParsedVoiceReminder } from '../types'
 
 const rawUrl = (import.meta.env.VITE_WORKER_URL as string) || ''
 const WORKER_URL = rawUrl && !rawUrl.startsWith('http://') && !rawUrl.startsWith('https://')
@@ -122,5 +122,66 @@ export async function pullDbFromWorker(): Promise<{ reminders: Reminder[], categ
     return data
   } catch {
     return null
+  }
+}
+
+// ─── Parse spoken reminder via Worker + Gemini Flash-Lite ────────────────────
+
+export async function parseVoiceReminder(
+  transcript: string,
+  categories: Category[]
+): Promise<ParsedVoiceReminder> {
+  if (!WORKER_URL) {
+    throw new Error('Worker URL is not configured.')
+  }
+
+  const now = new Date()
+  const tzOffsetMs = now.getTimezoneOffset() * 60000
+  const localIso = new Date(now.getTime() - tzOffsetMs).toISOString().slice(0, 16)
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Toronto'
+
+  const res = await fetch(`${WORKER_URL}/parse-voice`, {
+    method: 'POST',
+    headers: headers(),
+    body: JSON.stringify({
+      transcript,
+      nowIso: `${localIso} (${now.toLocaleDateString('en-US', { weekday: 'long' })})`,
+      timezone,
+      categories: categories.map(c => ({ id: c.id, name: c.name }))
+    }),
+    signal: getSignal(15000)
+  })
+
+  if (!res.ok) {
+    let errMsg = `Voice parsing failed (${res.status})`
+    try {
+      const errData = await res.json()
+      if (errData?.error) errMsg = errData.error
+    } catch {
+      // ignore
+    }
+    throw new Error(errMsg)
+  }
+
+  return await res.json()
+}
+
+// ─── Trigger a test call from Settings ───────────────────────────────────────
+
+export async function triggerTestCall(): Promise<{ ok: boolean; error?: string }> {
+  if (!WORKER_URL) return { ok: false, error: 'Worker URL is not configured.' }
+  try {
+    const res = await fetch(`${WORKER_URL}/test-call`, {
+      method: 'POST',
+      headers: headers(),
+      signal: getSignal(12000)
+    })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) {
+      return { ok: false, error: data?.error || `Failed (${res.status})` }
+    }
+    return { ok: true }
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'Network error' }
   }
 }

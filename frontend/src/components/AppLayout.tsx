@@ -1,8 +1,11 @@
 import React from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
+import PingMeLogo from './PingMeLogo'
+import { MicIcon } from './VoiceReminderModal'
 
 interface AppLayoutProps {
   children: React.ReactNode
+  onOpenVoice?: () => void
 }
 
 // Minimalistic SVG Icons
@@ -31,7 +34,7 @@ export const SettingsIcon = () => (
   </svg>
 )
 
-export default function AppLayout({ children }: AppLayoutProps) {
+export default function AppLayout({ children, onOpenVoice }: AppLayoutProps) {
   const navigate = useNavigate()
   const location = useLocation()
   
@@ -42,12 +45,15 @@ export default function AppLayout({ children }: AppLayoutProps) {
       {/* Sidebar Navigation - Shared Desktop view */}
       <div className="desktop-sidebar">
         <div>
-          <h1 
+          <div
             onClick={() => navigate('/')}
-            style={{ fontSize: 22, fontWeight: 800, letterSpacing: '-0.03em', color: 'var(--color-text)', marginBottom: 28, cursor: 'pointer' }}
+            style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 28, cursor: 'pointer' }}
           >
-            PingMe
-          </h1>
+            <PingMeLogo size={28} />
+            <h1 style={{ fontSize: 22, fontWeight: 800, letterSpacing: '-0.03em', color: 'var(--color-text)' }}>
+              PingMe
+            </h1>
+          </div>
           <nav style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <button 
               onClick={() => navigate('/')}
@@ -79,6 +85,23 @@ export default function AppLayout({ children }: AppLayoutProps) {
               <PlusIcon />
               <span>New Reminder</span>
             </button>
+            {onOpenVoice && (
+              <button
+                onClick={onOpenVoice}
+                style={{
+                  width: '100%',
+                  padding: '10px 14px',
+                  justifyContent: 'flex-start',
+                  background: 'transparent',
+                  color: 'var(--color-text)',
+                  borderColor: 'var(--color-border)',
+                  fontWeight: 500
+                }}
+              >
+                <MicIcon size={16} />
+                <span>Voice Reminder</span>
+              </button>
+            )}
             <button 
               onClick={() => navigate('/settings')}
               style={{ 

@@ -1,12 +1,14 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { addReminder, getAllCategories, getSettings } from '../db'
 import { scheduleReminder } from '../services/workerApi'
 import { generateId } from '../services/timeUtils'
 import { Reminder, RecurrenceRule, Category } from '../types'
+import { MicIcon } from '../components/VoiceReminderModal'
 
 interface Props {
   onSaved: () => void
+  onOpenVoice?: () => void
 }
 
 export const ArrowLeftIcon = () => (
@@ -16,7 +18,7 @@ export const ArrowLeftIcon = () => (
   </svg>
 )
 
-export default function NewReminderPage({ onSaved }: Props) {
+export default function NewReminderPage({ onSaved, onOpenVoice }: Props) {
   const navigate = useNavigate()
   const [text, setText] = useState('')
   const [scheduledAt, setScheduledAt] = useState('')
@@ -120,8 +122,18 @@ export default function NewReminderPage({ onSaved }: Props) {
   return (
     <div className="dashboard-layout">
       {/* Header */}
-      <div style={{ marginBottom: 32 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 32, gap: 12 }}>
         <h1 style={{ fontSize: 28, fontWeight: 800, letterSpacing: '-0.03em', color: 'var(--color-text)' }}>New Reminder</h1>
+        {onOpenVoice && (
+          <button
+            type="button"
+            onClick={onOpenVoice}
+            style={{ padding: '8px 14px', fontSize: 13, fontWeight: 600, borderRadius: 'var(--radius-md)' }}
+          >
+            <MicIcon size={15} />
+            <span>Speak</span>
+          </button>
+        )}
       </div>
 
       {/* Form Container */}

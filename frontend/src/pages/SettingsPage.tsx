@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getSettings, saveSettings, getAllCategories, addCategory, updateCategory, deleteCategory } from '../db'
-import { pushSettingsToWorker } from '../services/workerApi'
+import { pushSettingsToWorker, triggerTestCall } from '../services/workerApi'
 import { Settings, Category } from '../types'
 import { generateId } from '../services/timeUtils'
 
@@ -52,6 +52,8 @@ export default function SettingsPage() {
   const isSavingRef = useRef(false)
   const [isAddingCategory, setIsAddingCategory] = useState(false)
   const isAddingCategoryRef = useRef(false)
+  const [testCallStatus, setTestCallStatus] = useState<'idle' | 'calling' | 'sent' | 'error'>('idle')
+  const [testCallError, setTestCallError] = useState('')
 
   useEffect(() => {
     async function load() {
@@ -361,6 +363,37 @@ export default function SettingsPage() {
             <p style={{ fontSize: 12, color: 'var(--color-text-secondary)', lineHeight: 1.5 }}>
               If a call goes unanswered, PingMe will try again after this many minutes. After 3 unanswered calls, it will stop calling.
             </p>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 6 }}>
+              <button
+                type="button"
+                disabled={testCallStatus === 'calling' || !settings.phoneNumber.trim()}
+                onClick={async () => {
+                  setTestCallStatus('calling')
+                  setTestCallError('')
+                  await saveSettings(settings)
+                  await pushSettingsToWorker(settings).catch(() => {})
+                  const res = await triggerTestCall()
+                  if (res.ok) {
+                    setTestCallStatus('sent')
+                    setTimeout(() => setTestCallStatus('idle'), 4000)
+                  } else {
+                    setTestCallStatus('error')
+                    setTestCallError(res.error || 'Test call failed')
+                  }
+                }}
+                style={{
+                  padding: '8px 14px',
+                  fontSize: 13,
+                  fontWeight: 600,
+                  opacity: testCallStatus === 'calling' || !settings.phoneNumber.trim() ? 0.6 : 1
+                }}
+              >
+                {testCallStatus === 'calling' ? 'Calling…' : testCallStatus === 'sent' ? 'Test Call Sent ✓' : 'Send Test Call'}
+              </button>
+              {testCallStatus === 'error' && testCallError && (
+                <span style={{ fontSize: 12, color: 'var(--color-danger)', fontWeight: 500 }}>{testCallError}</span>
+              )}
+            </div>
           </div>
         </div>
 

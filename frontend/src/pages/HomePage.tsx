@@ -4,9 +4,12 @@ import { getAllReminders, getAllCategories, deleteReminder, updateReminder, getS
 import { Reminder, Category, PresetTimes } from '../types'
 import { formatDateTime, getTodayOptions, getTomorrowOptions, isTonightPast } from '../services/timeUtils'
 import { cancelSchedule, scheduleReminder } from '../services/workerApi'
+import PingMeLogo from '../components/PingMeLogo'
+import { MicIcon } from '../components/VoiceReminderModal'
 
 interface Props {
   refreshKey: number
+  onOpenVoice?: () => void
 }
 
 // Minimalistic Monochrome SVGs
@@ -64,7 +67,7 @@ export const LockIcon = () => (
   </svg>
 )
 
-export default function HomePage({ refreshKey }: Props) {
+export default function HomePage({ refreshKey, onOpenVoice }: Props) {
   const navigate = useNavigate()
   const [reminders, setReminders] = useState<Reminder[]>([])
   const [categories, setCategories] = useState<Category[]>([])
@@ -255,7 +258,10 @@ export default function HomePage({ refreshKey }: Props) {
       
       {/* Top Bar - Mobile only header */}
       <div className="mobile-only" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-        <h1 style={{ fontSize: 28, fontWeight: 800, letterSpacing: '-0.03em', color: 'var(--color-text)' }}>PingMe</h1>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <PingMeLogo size={30} />
+          <h1 style={{ fontSize: 28, fontWeight: 800, letterSpacing: '-0.03em', color: 'var(--color-text)' }}>PingMe</h1>
+        </div>
         <button 
           onClick={() => navigate('/settings')}
           style={{ border: '1px solid var(--color-border)', background: 'var(--color-bg)', width: 52, height: 52, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
@@ -266,8 +272,22 @@ export default function HomePage({ refreshKey }: Props) {
 
       {/* Desktop Header */}
       <div className="desktop-only" style={{ marginBottom: 32 }}>
-        <h1 style={{ fontSize: 28, fontWeight: 800, letterSpacing: '-0.03em', color: 'var(--color-text)' }}>Reminders</h1>
-        <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', marginTop: 4 }}>Manage and track your active reminder triggers.</p>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16 }}>
+          <div>
+            <h1 style={{ fontSize: 28, fontWeight: 800, letterSpacing: '-0.03em', color: 'var(--color-text)' }}>Reminders</h1>
+            <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', marginTop: 4 }}>Manage and track your active reminder triggers.</p>
+          </div>
+          {onOpenVoice && (
+            <button
+              onClick={onOpenVoice}
+              className="primary"
+              style={{ padding: '10px 16px', fontWeight: 600, borderRadius: 'var(--radius-md)', flexShrink: 0 }}
+            >
+              <MicIcon size={16} />
+              <span>Speak Reminder</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Main Categories and Reminders */}
@@ -481,30 +501,62 @@ export default function HomePage({ refreshKey }: Props) {
         })}
       </div>
 
-      {/* Floating Action Button - Mobile only */}
-      <button
-        onClick={() => navigate('/new')}
+      {/* Floating Action Buttons - Mobile only (Voice + Add) */}
+      <div
         className="mobile-only"
         style={{
           position: 'fixed',
           bottom: 24,
           right: 24,
-          borderRadius: '50%',
-          width: 56,
-          height: 56,
-          background: 'var(--color-text)',
-          color: 'var(--color-bg)',
-          border: 'none',
-          boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
           display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 10,
-          cursor: 'pointer'
+          flexDirection: 'column',
+          gap: 12,
+          zIndex: 10
         }}
       >
-        <PlusIcon />
-      </button>
+        {onOpenVoice && (
+          <button
+            onClick={onOpenVoice}
+            aria-label="Speak new reminder"
+            style={{
+              borderRadius: '50%',
+              width: 52,
+              height: 52,
+              background: 'var(--color-bg)',
+              color: 'var(--color-text)',
+              border: '1px solid var(--color-border-strong)',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.18)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: 0,
+              cursor: 'pointer'
+            }}
+          >
+            <MicIcon size={20} />
+          </button>
+        )}
+        <button
+          onClick={() => navigate('/new')}
+          aria-label="Add new reminder"
+          style={{
+            borderRadius: '50%',
+            width: 56,
+            height: 56,
+            background: 'var(--color-text)',
+            color: 'var(--color-bg)',
+            border: 'none',
+            boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 0,
+            cursor: 'pointer'
+          }}
+        >
+          <PlusIcon />
+        </button>
+      </div>
 
       {/* Rescheduling Modal Overlay */}
       {reschedulingReminder && presets && (

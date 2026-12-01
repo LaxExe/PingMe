@@ -75,3 +75,14 @@ export interface PushOption {
   label: string
   timestamp: number         // unix timestamp ms for when to schedule
 }
+
+// ─── Voice AI Parsing ────────────────────────────────────────────────────────
+
+export interface ParsedVoiceReminder {
+  text: string
+  scheduledAtLocal: string   // "YYYY-MM-DDTHH:MM" in local timezone
+  recurrence: RecurrenceRule
+  categoryId: string
+  confirmationQuestion: string
+  model?: string
+}
