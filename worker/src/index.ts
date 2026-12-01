@@ -409,7 +409,7 @@ async function triggerTwilioCall(
   }
 }
 
-// ─── Gemini Voice Parsing (Cheapest Model: gemini-2.5-flash-lite) ────────────
+// ─── Gemini Voice Parsing (Cheapest Model: gemini-3.5-flash-lite) ────────────
 
 async function parseVoiceWithGemini(
   apiKey: string,
@@ -445,7 +445,7 @@ Rules for time interpretation:
 - If the user gives a relative time like "in 20 minutes" or "in 2 hours", calculate it accurately from Current local date/time.
 - If no time is mentioned at all, default to 1 hour from Current local date/time.`;
 
-  const models = ["gemini-2.5-flash-lite", "gemini-2.0-flash-lite"];
+  const models = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-2.5-flash-lite"];
   let lastError = "Unknown Gemini error";
 
   for (const model of models) {
